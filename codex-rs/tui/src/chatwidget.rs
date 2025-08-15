@@ -28,6 +28,7 @@ use codex_core::protocol::TokenUsage;
 use codex_core::protocol::TurnDiffEvent;
 use crossterm::event::KeyEvent;
 use crossterm::event::KeyEventKind;
+use crossterm::terminal;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Constraint;
 use ratatui::layout::Layout;
@@ -43,6 +44,7 @@ use crate::bottom_pane::BottomPane;
 use crate::bottom_pane::BottomPaneParams;
 use crate::bottom_pane::CancellationEvent;
 use crate::bottom_pane::InputResult;
+use crate::common::DEFAULT_WRAP_COLS;
 use crate::history_cell;
 use crate::history_cell::CommandOutput;
 use crate::history_cell::ExecCell;
@@ -453,7 +455,9 @@ impl ChatWidget<'_> {
     pub(crate) fn handle_mcp_end_now(&mut self, ev: McpToolCallEndEvent) {
         self.flush_answer_stream_with_separator();
         self.add_to_history(&*history_cell::new_completed_mcp_tool_call(
-            80,
+            terminal::size()
+                .map(|(w, _)| w as usize)
+                .unwrap_or(DEFAULT_WRAP_COLS.into()),
             ev.invocation,
             ev.duration,
             ev.result
